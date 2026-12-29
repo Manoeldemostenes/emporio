@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Empório das Coisas</title>
+<meta name="claude:search" content="Aplicativo de gestão para loja chamado Empório das Coisas, com login, cadastro de usuários com permissões por tela, frente de loja, estoque, contas a pagar e receber, vendas, precificação, produtos e fornecedores. Visual em roxo, branco e laranja escuro, com tela de login dividida ao meio e menu lateral. Parecido com um sistema PDV ou ERP simples.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f0fa;--p:#fff;--p2:#efe9f8;--b:#d9cdee;--t:#1c1428;--m:#6d6382;--o:#ff8c00;--o2:#d96f00;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--t);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+[hidden]{display:none!important}
+.brand{font-weight:800;font-size:22px}.brand .w{color:#fff}.brand .o{color:var(--o)}
+#login{min-height:100vh;display:flex}
+.lf{flex:1;background:#3b1578;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:32px}
+.lf .wl{color:var(--o);font-size:clamp(34px,5vw,64px);font-weight:800;margin:0}
+.lf .en{color:#fff;font-size:clamp(40px,7vw,96px);font-weight:900;text-transform:uppercase;line-height:1;margin:12px 0 0;letter-spacing:.02em}
+.lr{flex:1;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;padding:32px}
+.lr .box{width:100%;max-width:340px}
+.lr input{background:#fff;color:#000;border:1px solid #aaa}.lr label{color:#333}
+
+.card{background:var(--p);border:1px solid var(--b);border-radius:10px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 14px;color:#5b21b6}h3{margin:0 0 10px}
+input,select{width:100%;background:var(--p2);color:var(--t);border:1px solid var(--b);border-radius:6px;padding:9px;font:inherit;margin:4px 0 10px}
+input:focus,select:focus{outline:2px solid var(--o);border-color:var(--o)}
+label{font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:.04em}
+button{cursor:pointer;border:0;border-radius:6px;padding:9px 14px;font:inherit;font-weight:600;background:var(--o2);color:#fff;margin:2px 2px 2px 0}
+button:hover{background:var(--o)}button.g{background:var(--p2);border:1px solid var(--b);color:var(--t)}button.g:hover{border-color:var(--o)}
+button.d{background:#fde8e8;color:#b42318}button.s{padding:5px 9px;font-size:13px}
+#app{display:flex;min-height:100vh}
+aside{width:240px;background:#3b1578;border-right:1px solid var(--b);padding:16px 10px;position:sticky;top:0;height:100vh;overflow:auto;flex-shrink:0}
+aside .brand{padding:0 8px 16px}
+aside a{display:block;padding:10px 12px;border-radius:6px;color:#efe6ff;cursor:pointer;margin-bottom:2px}
+aside a:hover{background:#5a2aa8}aside a.on{background:var(--o2);color:#fff}
+aside .me{color:#cdb8f0;font-size:12px;padding:12px 12px 6px}
+main{flex:1;padding:20px;min-width:0}.top{display:none;align-items:center;gap:12px;margin-bottom:14px;background:#3b1578;padding:10px;border-radius:8px}
+.wrap{overflow-x:auto}table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--b);font-size:14px;white-space:nowrap}
+th{color:var(--m);font-size:12px;text-transform:uppercase}
+.grid2{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:420px;overflow:auto}
+.plist button{background:var(--p2);color:var(--t);border:1px solid var(--b);text-align:left;padding:10px}.plist button:hover{border-color:var(--o)}
+.plist small{display:block;color:var(--m);font-weight:400}
+.tot{font-size:20px;margin:10px 0}.tot b{color:var(--o)}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;background:var(--p2)}.ok{color:#1a7f37}.bad{color:#c62828}.warn{color:var(--o)}
+.ck{display:inline-flex;align-items:center;margin:0 14px 8px 0;text-transform:none;font-size:14px;color:var(--t);letter-spacing:0}
+.ck input{width:auto;margin:0 6px 0 0}
+.tabs button{background:var(--p2);color:var(--t);border:1px solid var(--b)}.tabs button.on{background:var(--o2);color:#fff;border-color:var(--o2)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.ov .card{width:100%;max-width:340px;margin:0}
+#uscr{position:fixed;inset:0;background:var(--bg);z-index:40;overflow:auto;padding:20px;padding-top:calc(20px + env(safe-area-inset-top,0px))}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--o2);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+#toast.show{opacity:1}.err{color:#c62828;min-height:20px;font-size:13px}
+@media(max-width:800px){#login{flex-direction:column}.lf{padding:40px 20px}aside{position:fixed;left:-260px;z-index:30;transition:left .2s}aside.open{left:0}.top{display:flex}.grid2{grid-template-columns:1fr}}
+</style></head><body>
+<div id="login"><div class="lf"><p class="wl">Bem Vindo</p><h1 class="en">Empório das Coisas</h1></div><div class="lr"><div class="box"><h2 style="color:#000;margin-bottom:18px">Entrar</h2>
+<label>Usuário</label><input id="lu" autocomplete="username">
+<label>Senha</label><input id="lp" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+<div class="err" id="lerr"></div>
+<button style="width:100%" onclick="login()">Entrar</button>
+<button class="g" style="width:100%;margin-top:8px" onclick="openGate()">Cadastrar usuários</button>
+</div></div></div>
+<div id="app" hidden><aside id="sb"><div class="brand"><span class="w">Empório</span> <span class="o">das Coisas</span></div><div id="menu"></div></aside>
+<main><div class="top"><button class="g s" onclick="document.getElementById('sb').classList.toggle('open')">Menu</button><span class="brand"><span class="w">Empório</span> <span class="o">das Coisas</span></span></div><div id="mc"></div></main></div>
+<div class="ov" id="gate" hidden><div class="card"><h3>Acesso restrito</h3><p style="color:var(--m);margin-top:0">Informe a senha do admin para cadastrar usuários.</p>
+<input id="gp" type="password" placeholder="Senha do admin" onkeydown="if(event.key==='Enter')gateOk()"><div class="err" id="gerr"></div>
+<button onclick="gateOk()">Continuar</button><button class="g" onclick="document.getElementById('gate').hidden=true">Cancelar</button></div></div>
+<div id="uscr" hidden><button class="g" onclick="closeUs()">Voltar ao login</button><div id="ucont" style="margin-top:14px"></div></div>
+<div id="toast"></div>
+<script>
+const KEY='emporio_das_coisas_v1';
+const SC=[['loja','Frente de Loja'],['produtos','Produtos'],['fornecedores','Fornecedores'],['estoque','Estoque'],['vendas','Vendas'],['contas','Contas a Pagar e Receber'],['preco','Precificação']];
+const ALL=SC.map(s=>s[0]);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=v=>Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=()=>new Date().toISOString().slice(0,10);
+const dbr=d=>d?d.split('-').reverse().join('/'):'';
+const enc=s=>{try{return btoa(unescape(encodeURIComponent('ec:'+s)))}catch(e){return s}};
+let db,cur=null,view=null,cart=[],ep=null,es=null,eu=null,ctab='pagar';
+const SB='https://beasenhmqilnzasxcamt.supabase.co',SK='sb_publishable_hNrHZQTxGl_KwEAJgCuCpg_iFmc_4vm';
+let tok=null,adminPass=null;
+db={users:[],products:[],suppliers:[],sales:[],bills:[]};
+async function rpc(fn,args){let r;try{r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SK,'Content-Type':'application/json'},body:JSON.stringify(args)})}catch(e){throw new Error('Sem conexão com o servidor')}
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){}
+ if(!r.ok)throw new Error((j&&j.message)||'Erro no servidor');return j}
+const msgErr=e=>({senha_admin_invalida:'Senha do admin incorreta',admin_protegido:'O usuário admin não pode ser alterado aqui',senha_curta:'Nova senha: mínimo 4 caracteres',sessao_invalida:'Sessão expirada, entre novamente'}[e.message]||e.message);
+const up=(t,o)=>rpc('emp_upsert',{p_token:tok,p_tbl:t,p_id:o.id,p_data:o}).catch(e=>toast('Erro ao salvar: '+msgErr(e)));
+const rm=(t,id)=>rpc('emp_delete',{p_token:tok,p_tbl:t,p_id:id}).catch(e=>toast('Erro ao excluir: '+msgErr(e)));
+function save(){}
+function toast(t){const e=$('#toast');e.textContent=t;e.className='show';clearTimeout(toast.t);toast.t=setTimeout(()=>e.className='',2400)}
+const allowed=x=>x.admin?ALL:x.perms;
+/* LOGIN */
+async function login(){const u=$('#lu').value.trim(),p=$('#lp').value;$('#lerr').textContent='Conectando...';
+ try{const r=await rpc('emp_login',{p_user:u,p_pass:p});
+  if(!r){$('#lerr').textContent='Usuário ou senha inválidos.';return}
+  tok=r.token;cur={u:r.user,perms:r.perms||[],admin:r.admin};adminPass=r.admin?p:null;
+  Object.assign(db,await rpc('emp_load',{p_token:tok}));
+  $('#lerr').textContent='';$('#lp').value='';$('#login').hidden=true;$('#app').hidden=false;buildMenu();go(allowed(cur)[0]||null)}
+ catch(e){$('#lerr').textContent='Erro: '+msgErr(e)}}
+function logout(){if(tok)rpc('emp_logout',{p_token:tok}).catch(()=>{});tok=null;adminPass=null;db.users=[];cur=null;cart=[];$('#mc').innerHTML='';$('#app').hidden=true;$('#login').hidden=false}
+function buildMenu(){let h=`<div class="me">Usuário: ${esc(cur.u)}</div>`;
+ SC.filter(s=>allowed(cur).includes(s[0])).forEach(s=>h+=`<a data-k="${s[0]}" onclick="go('${s[0]}')">${s[1]}</a>`);
+ if(cur.admin)h+=`<a data-k="usuarios" onclick="go('usuarios')">Usuários</a>`;
+ h+=`<a onclick="logout()">Sair</a>`;$('#menu').innerHTML=h}
+function go(k){view=k;ep=es=eu=null;show()}
+function show(){document.querySelectorAll('#menu a[data-k]').forEach(a=>a.classList.toggle('on',a.dataset.k===view));
+ $('#sb').classList.remove('open');
+ $('#mc').innerHTML=view&&R[view]?R[view]():'<div class="card">Nenhuma tela liberada para este usuário.</div>';
+ if(P[view])P[view]()}
+/* USUÁRIOS */
+function openGate(){$('#gp').value='';$('#gerr').textContent='';$('#gate').hidden=false;$('#gp').focus()}
+async function gateOk(){const p=$('#gp').value;
+ try{db.users=await rpc('emp_users_list',{p_admin_pass:p});adminPass=p;$('#gate').hidden=true;eu=null;$('#uscr').hidden=false;$('#ucont').innerHTML=usersHTML()}
+ catch(e){$('#gerr').textContent=e.message==='senha_admin_invalida'?'Senha do admin incorreta.':msgErr(e)}}
+function closeUs(){$('#uscr').hidden=true;$('#ucont').innerHTML=''}
+function ru(){if(!$('#uscr').hidden)$('#ucont').innerHTML=usersHTML();else show()}
+function usersHTML(){const e=db.users.find(x=>x.u===eu)||null;
+ return `<h2>Usuários</h2><div class="card"><h3>${e?'Editar usuário':'Cadastrar usuário'}</h3>
+ <div class="row"><div><label>Usuário</label><input id="un" value="${esc(e&&e.u)}" ${e?'readonly':''}></div>
+ <div><label>Senha${e?' (vazio mantém)':''}</label><input id="up" type="password"></div></div>
+ <label>Telas com acesso</label><div style="margin:6px 0 10px">${SC.map(s=>`<label class="ck"><input type="checkbox" class="pr" value="${s[0]}" ${e&&e.perms.includes(s[0])?'checked':''}>${s[1]}</label>`).join('')}</div>
+ <button onclick="saveU()">Salvar usuário</button>${e?'<button class="g" onclick="eu=null;ru()">Cancelar</button>':''}</div>
+ <div class="card"><h3>Usuários cadastrados</h3><div class="wrap"><table><tr><th>Usuário</th><th>Telas</th><th></th></tr>
+ ${db.users.map(u=>`<tr><td>${esc(u.u)}</td><td>${u.admin?'Todas (admin)':esc(u.perms.map(k=>(SC.find(s=>s[0]===k)||[0,k])[1]).join(', '))||'Nenhuma'}</td><td>${u.admin?'':`<button class="g s" onclick="eu='${esc(u.u)}';ru()">Editar</button><button class="d s" onclick="delU('${esc(u.u)}')">Excluir</button>`}</td></tr>`).join('')}</table></div></div>
+ <div class="card"><h3>Alterar senha do admin</h3><div class="row"><div><label>Senha atual do admin</label><input id="a0" type="password"></div><div><label>Nova senha</label><input id="a1" type="password"></div><div><label>Confirmar nova senha</label><input id="a2" type="password"></div></div><button onclick="chgAdm()">Alterar senha</button></div>`}
+async function refU(){db.users=await rpc('emp_users_list',{p_admin_pass:adminPass})}
+async function saveU(){const u=$('#un').value.trim(),p=$('#up').value,pr=[...document.querySelectorAll('.pr:checked')].map(c=>c.value);
+ if(!u)return toast('Informe o usuário');if(!eu&&!p)return toast('Informe a senha');
+ if(!eu&&db.users.some(a=>a.u.toLowerCase()===u.toLowerCase()))return toast('Usuário já existe');
+ try{await rpc('emp_user_save',{p_admin_pass:adminPass,p_user:u,p_pass:p,p_perms:pr});await refU();eu=null;toast('Usuário salvo');ru()}catch(e){toast(msgErr(e))}}
+async function delU(u){if(!confirm('Excluir usuário '+u+'?'))return;
+ try{await rpc('emp_user_delete',{p_admin_pass:adminPass,p_user:u});await refU();ru()}catch(e){toast(msgErr(e))}}
+async function chgAdm(){const n=$('#a1').value;if(n.length<4)return toast('Nova senha: mínimo 4 caracteres');if(n!==$('#a2').value)return toast('As senhas não conferem');
+ try{await rpc('emp_admin_pass',{p_old:$('#a0').value,p_new:n});adminPass=n;toast('Senha do admin alterada');ru()}catch(e){toast(msgErr(e))}}
+/* VIEWS */
+const R={usuarios:usersHTML},P={usuarios:async()=>{try{await refU();if(view==='usuarios')$('#mc').innerHTML=usersHTML()}catch(e){toast(msgErr(e))}}};
+const supSel=id=>`<option value="">Nenhum</option>`+db.suppliers.map(s=>`<option value="${s.id}" ${s.id===id?'selected':''}>${esc(s.name)}</option>`).join('');
+const supName=id=>(db.suppliers.find(s=>s.id===id)||{}).name||'';
+/* PRODUTOS */
+R.produtos=()=>{const p=db.products.find(x=>x.id===ep)||{};
+ return `<h2>Produtos</h2><div class="card"><h3>${ep?'Editar produto':'Novo produto'}</h3>
+ <div class="row"><div><label>Nome</label><input id="pn" value="${esc(p.name)}"></div><div><label>Código</label><input id="pc" value="${esc(p.code)}"></div><div><label>Fornecedor</label><select id="ps">${supSel(p.sup)}</select></div></div>
+ <div class="row"><div><label>Valor de custo</label><input id="pcu" type="number" step="0.01" value="${p.cost==null?'':p.cost}" oninput="calcP('c')"></div>
+ <div><label>Margem de lucro (%)</label><input id="pm" type="number" step="0.01" value="${p.margin==null?'':p.margin}" oninput="calcP('c')"></div>
+ <div><label>Preço final</label><input id="pf" type="number" step="0.01" value="${p.price==null?'':p.price}" oninput="calcP('f')"></div>
+ <div><label>Estoque</label><input id="pe" type="number" value="${p.stock||0}"></div><div><label>Estoque mínimo</label><input id="pmin" type="number" value="${p.min||0}"></div></div>
+ <button onclick="saveP()">Salvar produto</button>${ep?'<button class="g" onclick="ep=null;show()">Cancelar</button>':''}</div>
+ <div class="card wrap"><table><tr><th>Produto</th><th>Fornecedor</th><th>Custo</th><th>Margem</th><th>Preço</th><th>Estoque</th><th></th></tr>
+ ${db.products.map(x=>`<tr><td>${esc(x.name)}<br><small style="color:var(--m)">${esc(x.code)}</small></td><td>${esc(supName(x.sup))}</td><td>${fmt(x.cost)}</td><td>${x.margin||0}%</td><td>${fmt(x.price)}</td><td>${x.stock}</td><td><button class="g s" onclick="ep='${x.id}';show()">Editar</button><button class="d s" onclick="delP('${x.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="7">Nenhum produto cadastrado.</td></tr>'}</table></div>`};
+function calcP(s){const c=num($('#pcu').value);
+ if(s==='c')$('#pf').value=(c*(1+num($('#pm').value)/100)).toFixed(2);
+ else if(c>0)$('#pm').value=((num($('#pf').value)/c-1)*100).toFixed(2)}
+function saveP(){const n=$('#pn').value.trim();if(!n)return toast('Informe o nome');
+ const o={name:n,code:$('#pc').value.trim(),sup:$('#ps').value,cost:num($('#pcu').value),margin:num($('#pm').value),price:num($('#pf').value),stock:num($('#pe').value),min:num($('#pmin').value)};
+ let r;if(ep){r=db.products.find(x=>x.id===ep);Object.assign(r,o)}else{r={id:uid(),...o};db.products.push(r)}up('products',r);
+ save();ep=null;toast('Produto salvo');show()}
+function delP(id){if(!confirm('Excluir produto?'))return;db.products=db.products.filter(x=>x.id!==id);rm('products',id);show()}
+/* FORNECEDORES */
+R.fornecedores=()=>{const s=db.suppliers.find(x=>x.id===es)||{};
+ return `<h2>Fornecedores</h2><div class="card"><h3>${es?'Editar fornecedor':'Novo fornecedor'}</h3>
+ <div class="row"><div><label>Nome</label><input id="fn" value="${esc(s.name)}"></div><div><label>CNPJ/CPF</label><input id="fd" value="${esc(s.doc)}"></div><div><label>Telefone</label><input id="ft" value="${esc(s.phone)}"></div><div><label>E-mail</label><input id="fe" value="${esc(s.email)}"></div><div><label>Observação</label><input id="fo" value="${esc(s.obs)}"></div></div>
+ <button onclick="saveS()">Salvar fornecedor</button>${es?'<button class="g" onclick="es=null;show()">Cancelar</button>':''}</div>
+ <div class="card wrap"><table><tr><th>Nome</th><th>Documento</th><th>Telefone</th><th>E-mail</th><th>Obs.</th><th></th></tr>
+ ${db.suppliers.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.doc)}</td><td>${esc(x.phone)}</td><td>${esc(x.email)}</td><td>${esc(x.obs)}</td><td><button class="g s" onclick="es='${x.id}';show()">Editar</button><button class="d s" onclick="delS('${x.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="6">Nenhum fornecedor cadastrado.</td></tr>'}</table></div>`};
+function saveS(){const n=$('#fn').value.trim();if(!n)return toast('Informe o nome');
+ const o={name:n,doc:$('#fd').value,phone:$('#ft').value,email:$('#fe').value,obs:$('#fo').value};
+ let r;if(es){r=db.suppliers.find(x=>x.id===es);Object.assign(r,o)}else{r={id:uid(),...o};db.suppliers.push(r)}up('suppliers',r);
+ save();es=null;toast('Fornecedor salvo');show()}
+function delS(id){if(!confirm('Excluir fornecedor?'))return;db.suppliers=db.suppliers.filter(x=>x.id!==id);rm('suppliers',id);show()}
+/* ESTOQUE */
+R.estoque=()=>{const v=db.products.reduce((a,p)=>a+p.stock*p.cost,0);
+ return `<h2>Estoque</h2><div class="card"><b>Valor em estoque (custo):</b> <span class="warn">${fmt(v)}</span></div><div class="card wrap"><table><tr><th>Produto</th><th>Estoque</th><th>Mínimo</th><th>Situação</th><th>Movimentar</th></tr>
+ ${db.products.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.stock}</td><td>${p.min}</td><td>${p.stock<=0?'<span class="bad">Sem estoque</span>':p.stock<=p.min?'<span class="warn">Baixo</span>':'<span class="ok">Normal</span>'}</td>
+ <td><input type="number" min="1" value="1" id="q_${p.id}" style="width:70px;display:inline-block;margin:0 6px 0 0"><button class="s" onclick="mov('${p.id}',1)">Entrada</button><button class="g s" onclick="mov('${p.id}',-1)">Saída</button></td></tr>`).join('')||'<tr><td colspan="5">Cadastre produtos para controlar o estoque.</td></tr>'}</table></div>`};
+function mov(id,s){const p=db.products.find(x=>x.id===id),q=num($('#q_'+id).value);if(q<=0)return toast('Quantidade inválida');
+ if(s<0&&q>p.stock)return toast('Estoque insuficiente');p.stock+=s*q;up('products',p);toast('Estoque atualizado');show()}
+/* FRENTE DE LOJA */
+R.loja=()=>`<h2>Frente de Loja</h2><div class="grid2"><div class="card"><input id="ls" placeholder="Buscar produto ou código" oninput="lojaList()"><div id="ll" class="plist"></div></div>
+ <div class="card"><h3>Carrinho</h3><div id="lc" class="wrap"></div><label>Pagamento</label><select id="lpay" onchange="$('#lcl').hidden=this.value!=='Fiado'"><option>Dinheiro</option><option>Pix</option><option>Cartão de débito</option><option>Cartão de crédito</option><option>Fiado</option></select>
+ <div id="lcl" hidden><label>Cliente (fiado)</label><input id="lcn"></div><div class="tot">Total: <b id="lt"></b></div><button onclick="finish()">Finalizar venda</button><button class="g" onclick="cart=[];cartR()">Limpar</button></div></div>`;
+P.loja=()=>{lojaList();cartR()};
+function lojaList(){const q=($('#ls').value||'').toLowerCase();
+ $('#ll').innerHTML=db.products.filter(p=>p.stock>0&&(p.name+' '+p.code).toLowerCase().includes(q)).map(p=>`<button onclick="addC('${p.id}')">${esc(p.name)}<small>${fmt(p.price)} · estoque ${p.stock}</small></button>`).join('')||'<span style="color:var(--m)">Nenhum produto disponível.</span>'}
+function addC(id){const p=db.products.find(x=>x.id===id),i=cart.find(x=>x.id===id);
+ if(i){if(i.qty>=p.stock)return toast('Sem mais estoque');i.qty++}else cart.push({id,name:p.name,price:p.price,qty:1});cartR()}
+function chq(id,d){const i=cart.find(x=>x.id===id),p=db.products.find(x=>x.id===id);i.qty+=d;if(i.qty>p.stock){i.qty=p.stock;toast('Sem mais estoque')}if(i.qty<=0)cart=cart.filter(x=>x.id!==id);cartR()}
+function cartR(){$('#lc').innerHTML=cart.length?`<table>${cart.map(i=>`<tr><td>${esc(i.name)}</td><td><button class="g s" onclick="chq('${i.id}',-1)">-</button> ${i.qty} <button class="g s" onclick="chq('${i.id}',1)">+</button></td><td>${fmt(i.price*i.qty)}</td></tr>`).join('')}</table>`:'<span style="color:var(--m)">Carrinho vazio.</span>';
+ $('#lt').textContent=fmt(cart.reduce((a,i)=>a+i.price*i.qty,0))}
+function finish(){if(!cart.length)return toast('Carrinho vazio');const pay=$('#lpay').value,total=cart.reduce((a,i)=>a+i.price*i.qty,0);
+ const cl=$('#lcn').value.trim();if(pay==='Fiado'&&!cl)return toast('Informe o cliente do fiado');
+ cart.forEach(i=>{const pp=db.products.find(p=>p.id===i.id);pp.stock-=i.qty;up('products',pp)});
+ const sv={id:uid(),date:today(),items:cart.map(i=>({...i})),total,pay,user:cur.u,client:cl};db.sales.push(sv);up('sales',sv);
+ if(pay==='Fiado'){const bv={id:uid(),type:'receber',desc:'Venda fiado - '+cl,value:total,due:today(),paid:false};db.bills.push(bv);up('bills',bv)}
+ cart=[];save();toast('Venda finalizada: '+fmt(total));show()}
+/* VENDAS */
+R.vendas=()=>`<h2>Vendas</h2><div class="card"><div class="row"><div><label>De</label><input id="vd1" type="date" oninput="vendasList()"></div><div><label>Até</label><input id="vd2" type="date" oninput="vendasList()"></div></div><div class="tot" id="vtot"></div></div><div class="card wrap" id="vl"></div>`;
+P.vendas=()=>vendasList();
+function vendasList(){const a=$('#vd1').value,b=$('#vd2').value;
+ const l=db.sales.filter(s=>(!a||s.date>=a)&&(!b||s.date<=b)).slice().reverse();
+ $('#vtot').innerHTML=`${l.length} venda(s) · Total: <b>${fmt(l.reduce((x,s)=>x+s.total,0))}</b>`;
+ $('#vl').innerHTML=`<table><tr><th>Data</th><th>Itens</th><th>Pagamento</th><th>Vendedor</th><th>Total</th></tr>${l.map(s=>`<tr><td>${dbr(s.date)}</td><td style="white-space:normal">${esc(s.items.map(i=>i.qty+'x '+i.name).join(', '))}</td><td>${esc(s.pay)}${s.client?' ('+esc(s.client)+')':''}</td><td>${esc(s.user)}</td><td>${fmt(s.total)}</td></tr>`).join('')||'<tr><td colspan="5">Nenhuma venda no período.</td></tr>'}</table>`}
+/* CONTAS */
+R.contas=()=>{const l=db.bills.filter(b=>b.type===ctab).sort((a,b)=>a.due.localeCompare(b.due)),ab=l.filter(b=>!b.paid).reduce((a,b)=>a+b.value,0);
+ return `<h2>Contas a Pagar e Receber</h2><div class="tabs card"><button class="${ctab==='pagar'?'on':''}" onclick="ctab='pagar';show()">A Pagar</button><button class="${ctab==='receber'?'on':''}" onclick="ctab='receber';show()">A Receber</button></div>
+ <div class="card"><h3>Nova conta a ${ctab}</h3><div class="row"><div><label>Descrição</label><input id="cd"></div><div><label>Valor</label><input id="cv" type="number" step="0.01"></div><div><label>Vencimento</label><input id="cdt" type="date" value="${today()}"></div></div><button onclick="saveB()">Adicionar</button></div>
+ <div class="card wrap"><div class="tot">Em aberto: <b>${fmt(ab)}</b></div><table><tr><th>Descrição</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th></th></tr>
+ ${l.map(b=>`<tr><td>${esc(b.desc)}</td><td>${dbr(b.due)}</td><td>${fmt(b.value)}</td><td>${b.paid?'<span class="ok">'+(ctab==='pagar'?'Pago':'Recebido')+'</span>':b.due<today()?'<span class="bad">Vencida</span>':'<span class="warn">Em aberto</span>'}</td><td>${b.paid?'':`<button class="s" onclick="baixa('${b.id}')">Dar baixa</button>`}<button class="d s" onclick="delB('${b.id}')">Excluir</button></td></tr>`).join('')||'<tr><td colspan="5">Nenhuma conta cadastrada.</td></tr>'}</table></div>`};
+function saveB(){const d=$('#cd').value.trim(),v=num($('#cv').value);if(!d||v<=0)return toast('Informe descrição e valor');
+ const bv={id:uid(),type:ctab,desc:d,value:v,due:$('#cdt').value||today(),paid:false};db.bills.push(bv);up('bills',bv);toast('Conta adicionada');show()}
+function baixa(id){const b=db.bills.find(b=>b.id===id);b.paid=true;up('bills',b);show()}
+function delB(id){if(!confirm('Excluir conta?'))return;db.bills=db.bills.filter(b=>b.id!==id);rm('bills',id);show()}
+/* PRECIFICAÇÃO */
+R.preco=()=>`<h2>Precificação</h2><div class="card"><h3>Calcular preço de venda</h3><div class="row">
+ <div><label>Produto (opcional)</label><select id="xp" onchange="fillX()"><option value="">Manual</option>${db.products.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+ <div><label>Valor de custo</label><input id="xc" type="number" step="0.01" oninput="calcX()"></div>
+ <div><label>Margem de lucro sobre o custo (%)</label><input id="xm" type="number" step="0.01" value="30" oninput="calcX()"></div>
+ <div><label>Despesas sobre a venda (%)</label><input id="xd" type="number" step="0.01" value="0" oninput="calcX()"></div>
+ <div><label>Impostos sobre a venda (%)</label><input id="xi" type="number" step="0.01" value="0" oninput="calcX()"></div></div>
+ <div class="tot">Preço final sugerido: <b id="xr">R$ 0,00</b></div><div id="xl" style="color:var(--m);margin-bottom:10px"></div>
+ <button onclick="applyX()">Aplicar ao produto selecionado</button></div>`;
+function calcX(){const c=num($('#xc').value),m=num($('#xm').value),d=num($('#xd').value),i=num($('#xi').value);
+ if(d+i>=100){$('#xr').textContent='Inválido';return}
+ const p=c*(1+m/100)/(1-(d+i)/100);$('#xr').textContent=fmt(p);
+ $('#xl').textContent='Lucro por unidade após despesas e impostos: '+fmt(p*(1-(d+i)/100)-c);return p}
+function fillX(){const p=db.products.find(x=>x.id===$('#xp').value);if(p){$('#xc').value=p.cost;$('#xm').value=p.margin}calcX()}
+function applyX(){const p=db.products.find(x=>x.id===$('#xp').value);if(!p)return toast('Selecione um produto');
+ const r=calcX();if(!r)return;p.cost=num($('#xc').value);p.margin=num($('#xm').value);p.price=Math.round(r*100)/100;up('products',p);toast('Preço aplicado ao produto')}
+</script></body></html>
